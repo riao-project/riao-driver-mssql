@@ -8,8 +8,11 @@ import {
 } from '@riao/dbal';
 import { MsSqlBuilder } from './sql-builder';
 import { DatabaseFunction } from '@riao/dbal/functions/function-token';
+import { msSqlColumnTypes } from './column-types';
 
 export class MsSqlQueryBuilder extends DatabaseQueryBuilder {
+	protected columnTypes = { ...msSqlColumnTypes };
+
 	public getSqlType() {
 		return MsSqlBuilder;
 	}

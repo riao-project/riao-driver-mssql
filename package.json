@@ -22,11 +22,11 @@
 		"publish": "npm run script -- publish"
 	},
 	"dependencies": {
-		"@riao/dbal": "^3.9.0",
+		"@riao/dbal": "^4.0.0",
 		"mssql": "^12.1.1"
 	},
 	"peerDependencies": {
-		"@riao/dbal": "^3.9.0"
+		"@riao/dbal": "^4.0.0"
 	},
 	"devDependencies": {
 		"@istanbuljs/nyc-config-typescript": "^1.0.2",

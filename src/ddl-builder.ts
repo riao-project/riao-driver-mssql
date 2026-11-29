@@ -10,24 +10,11 @@ import {
 import { ChangeColumnOptions } from '@riao/dbal/ddl/alter-table';
 import { MsSqlBuilder } from './sql-builder';
 import { MsSqlQueryBuilder } from './query-builder';
+import { msSqlColumnTypes } from './column-types';
 
 export class MsSqlDataDefinitionBuilder extends DataDefinitionBuilder {
 	protected queryBuilderType = MsSqlQueryBuilder;
-
-	public constructor() {
-		super();
-
-		this.columnTypes = <any>{
-			...this.columnTypes,
-			UUID: 'uniqueidentifier',
-			BOOL: 'BIT',
-			TINYINT: 'SMALLINT', // mssql tinyint can't be signed
-			DOUBLE: 'REAL',
-			TEXT: 'VARCHAR(max)', // TODO: nvarchar instead?
-			BLOB: 'VARBINARY(max)',
-			TIMESTAMP: 'DATETIME2',
-		};
-	}
+	protected columnTypes = { ...msSqlColumnTypes };
 
 	public getSqlType() {
 		return MsSqlBuilder;
