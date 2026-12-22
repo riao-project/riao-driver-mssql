@@ -1,7 +1,62 @@
 import 'jasmine';
+import { QueryRepository } from '@riao/dbal';
+import { MsSqlDriver } from '../src/driver';
 import { MsSqlQueryBuilder } from '../src/query-builder';
 
 describe('MsSqlQueryBuilder', () => {
+	describe('insert', () => {
+		it('omits OUTPUT when no primary key is provided', () => {
+			const builder = new MsSqlQueryBuilder();
+			builder.insert({
+				table: 'example',
+				records: { value: 1 },
+			});
+
+			const { sql } = builder.toDatabaseQuery();
+
+			expect(sql).not.toContain('OUTPUT');
+			expect(sql).toContain('INSERT INTO [example]');
+		});
+
+		it('omits OUTPUT when insertOne suppresses the return ID', async () => {
+			const driver = new MsSqlDriver();
+			const query = spyOn(driver, 'query').and.resolveTo({ results: [] });
+			const repo = new QueryRepository({
+				table: 'example',
+				queryBuilderType: MsSqlQueryBuilder,
+			});
+			repo.init({ driver });
+
+			const result = await repo.insertOne({
+				record: { value: 1 },
+				primaryKey: 'id',
+				ignoreReturnId: true,
+			});
+
+			expect(query).toHaveBeenCalledOnceWith(
+				jasmine.objectContaining({
+					sql: jasmine.stringMatching(
+						/^INSERT INTO \[example\] \(\[value\]\) VALUES /
+					),
+				})
+			);
+			expect(result).toEqual({});
+		});
+
+		it('uses OUTPUT when a primary key is requested', () => {
+			const builder = new MsSqlQueryBuilder();
+			builder.insert({
+				table: 'example',
+				records: { value: 1 },
+				primaryKey: 'id',
+			});
+
+			const { sql } = builder.toDatabaseQuery();
+
+			expect(sql).toContain('OUTPUT INSERTED.[id] AS [id]');
+		});
+	});
+
 	describe('select', () => {
 		it('uses unparenthesized EXCEPT operands', () => {
 			const builder = new MsSqlQueryBuilder();
