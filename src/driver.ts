@@ -139,15 +139,28 @@ export class MsSqlDriver extends DatabaseDriver {
 
 		let result;
 
+		await query.prepare(sql);
+
 		try {
-			await query.prepare(sql);
 			result = await query.execute(paramMap);
-			await query.unprepare();
 		}
 		catch (e) {
-			await query.unprepare();
+			try {
+				await query.unprepare();
+			}
+			catch (cleanupError) {
+				throw new AggregateError(
+					[e, cleanupError],
+					e instanceof Error
+						? e.message
+						: 'Statement execution and cleanup both failed'
+				);
+			}
+
 			throw e;
 		}
+
+		await query.unprepare();
 
 		return result.recordsets;
 	}
