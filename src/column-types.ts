@@ -9,4 +9,5 @@ export const msSqlColumnTypes = {
 	TEXT: 'VARCHAR(max)', // TODO: nvarchar instead?
 	BLOB: 'VARBINARY(max)',
 	TIMESTAMP: 'DATETIME2',
+	JSON: 'NVARCHAR(max)', // MSSQL does not have a native JSON type, using NVARCHAR(max) instead.
 };
